@@ -2,10 +2,12 @@
 
 What changes in each version of the base, newest first. `update.sh` shows the versions after yours. **Breaking** marks a change that asks you to do something after updating, such as a renamed rule, folder or property; until v1.0 there may be some.
 
-## Unreleased
+## v0.4
 
-- Notes in `goals/`, `projects/` and `knowledge/` are named in lowercase words joined by hyphens, and those in `knowledge/` with no date. The check fails otherwise. A `reading` is named after the title of its source, not after its file name.
+- **Breaking:** notes in `goals/`, `projects/` and `knowledge/` are named in lowercase words joined by hyphens, and those in `knowledge/` with no date. The check fails otherwise: after updating, rename any note it lists, and fix the links to it. A `reading` is named after the title of its source, not after its file name.
 - A `knowledge` note is titled by its idea as a claim that reads on its own, with the context that makes it true, so it can be found without knowing where it came from.
+- One idea lives in one note. Before writing a `knowledge` or `model` note, search `knowledge/` for the same idea, however it is worded, and if it is there, add the new source to that note instead of writing a second one. A note's sources go at the end, one line each.
+- **Breaking:** archives (`.zip`, `.tar`, `.gz`, `.7z`, `.rar` and the like) are never committed, since nothing can read inside them, and the check fails if one is tracked. After updating, unpack into `sources/` what is worth keeping from any archive it lists, and move the archive to `raw/`. What was committed before stays in the history.
 
 ## v0.3
 
