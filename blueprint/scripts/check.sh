@@ -312,7 +312,8 @@ for f in $(git ls-files -- 'blueprint/scripts/*' 'blueprint/git-hooks/*' 'custom
   [ "$(git check-attr $cached eol -- "$f" | sed 's/.*: eol: //')" = lf ] || fail "$f needs 'eol=lf' in .gitattributes (see blueprint/README.md)"
 done
 
-# 7. No secret file is tracked, wherever it is, in any letter case, whatever .gitignore says.
+# 7. No secret file and no archive is tracked, wherever it is, in any letter case, whatever
+#    .gitignore says.
 #    core.quotePath=false shows names such as naïve.md as they are; names git still
 #    quotes (control characters, quotes) are rejected, since they cannot be checked.
 files=$(git -c core.quotePath=false ls-files)
@@ -320,6 +321,10 @@ secrets=$(printf '%s\n' "$files" | awk '{ n = tolower($0); sub(/.*\//, "", n) }
   n ~ /\.env$/ || n ~ /^\.env\./ || n ~ /\.key$/ || n ~ /\.pem$/')
 [ -z "$secrets" ] || fail "secret files are tracked; remove them from the index:
 $secrets"
+archives=$(printf '%s\n' "$files" | awk '{ n = tolower($0); sub(/.*\//, "", n) }
+  n ~ /\.(zip|tar|tgz|gz|bz2|xz|7z|rar)$/')
+[ -z "$archives" ] || fail "archives are tracked; unpack into sources/ what is worth keeping and move the archive to raw/ (see Inbox and sources):
+$archives"
 inraw=$(printf '%s\n' "$files" | grep '^raw/' || true)
 [ -z "$inraw" ] || fail "raw/ stays out of git (see Inbox and sources); remove these from the index:
 $inraw"

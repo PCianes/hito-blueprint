@@ -11,7 +11,7 @@
 411626494 104 rules/ORDER
 1637399746 2240 rules/customizing.md
 552090394 2461 rules/folders.md
-690243354 2036 rules/inbox-and-sources.md
+2256293155 2394 rules/inbox-and-sources.md
 3822785548 544 rules/links.md
 530882944 638 rules/memory.md
 608378879 320 rules/secrets.md
@@ -19,12 +19,12 @@
 1835324337 963 rules/skills.md
 3319563909 3103 rules/type.md
 966295792 163 rules/untouched-sources.md
-2612945273 20928 scripts/check.sh
+1133801451 21231 scripts/check.sh
 3511429175 6462 scripts/global.sh
 1377353243 6559 scripts/install.sh
 262870212 6943 scripts/rules.sh
 2356241062 4666 scripts/skills.sh
-1595140930 22252 scripts/test-check.sh
+2602780162 22709 scripts/test-check.sh
 2228852505 7693 scripts/test-global.sh
 1655746475 7903 scripts/test-install.sh
 542124727 9222 scripts/test-rules.sh

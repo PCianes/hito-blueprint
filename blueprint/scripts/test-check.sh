@@ -78,6 +78,15 @@ for s in .env app.env .env.local app.key app.pem .ENV prod.ENV x.Key x.PEM .Env.
 done
 setup; stage_blob 'x\n' raw/posts.md
 reject "stops anything in raw/ from being committed" "raw/ stays out of git" --staged
+# archives: every kind, any letter case, anywhere; a name that only mentions one passes
+for a in x.zip X.ZIP notes.tar notes.tar.gz app.tgz data.gz data.bz2 data.xz backup.7z files.rar sources/a/skill.zip; do
+  setup; stage_blob 'x\n' "$a"
+  reject "stops a tracked archive: $a" "archives are tracked" --staged
+done
+for a in tools/unzip.sh a.zip.txt; do
+  setup; stage_blob 'x\n' "$a"
+  pass "accepts a name that only mentions an archive: $a" --staged
+done
 setup
 if stage_blob 'x\n' 'a"b.md' 2> "$tmp/err"; then
   reject "stops a file name git cannot show plainly" "cannot show plainly" --staged
