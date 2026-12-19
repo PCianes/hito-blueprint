@@ -85,6 +85,29 @@ if [ ! -e GEMINI.md ]; then
   say "created GEMINI.md"
 fi
 
+# The agents' own memory stays off here (see Memory): what they learn goes in the notes. Each
+# agent reads these project settings only inside this repository; Codex, only once the owner
+# trusts the project. An existing file is never rewritten, since sh cannot merge JSON or TOML
+# safely; the check says what to add to it.
+settings() { # file, content, agent
+  [ -e "$1" ] && return
+  mkdir -p "${1%/*}" && printf '%s' "$2" > "$1"
+  say "created $1 ($3's own memory off)"
+}
+settings .claude/settings.json '{
+  "autoMemoryEnabled": false
+}
+' "Claude Code"
+settings .codex/config.toml '[features]
+memories = false
+' "Codex"
+settings .gemini/settings.json '{
+  "experimental": {
+    "autoMemory": false
+  }
+}
+' "Gemini CLI"
+
 # 2. Secret files stay out of git.
 touch .gitignore
 for p in .env '*.env' '.env.*' '*.key' '*.pem'; do

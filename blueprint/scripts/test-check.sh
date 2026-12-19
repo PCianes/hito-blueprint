@@ -42,6 +42,16 @@ attributes() {
 # where the base is developed (only there may --manifest run), without leaving that setting.
 fingerprint() { (cd "$r" && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=hito.develop GIT_CONFIG_VALUE_0=true sh blueprint/scripts/check.sh --manifest > "$tmp/manifest" && mv "$tmp/manifest" blueprint/MANIFEST); }
 develop() { git -C "$r" config hito.develop true; } # as where the base is developed
+put() { mkdir -p "$r/${1%/*}"; printf '%s\n' "$2" > "$r/$1"; } # path, content
+settings() { put .claude/settings.json "$1"; }
+memory_off() {
+  settings '{
+  "autoMemoryEnabled": false
+}'
+  put .codex/config.toml '[features]
+memories = false'
+  put .gemini/settings.json '{ "experimental": { "autoMemory": false } }'
+}
 setup() { # a minimal valid copy with the git hooks on
   rm -rf "$r"
   mkdir -p "$r/encrypted"
@@ -49,6 +59,7 @@ setup() { # a minimal valid copy with the git hooks on
   fingerprint
   printf -- "---\ntype: index\ncreated: 2026-01-01\n---\n\n# encrypted\n" > "$r/encrypted/README.md"
   attributes > "$r/.gitattributes"
+  memory_off
   (cd "$r" && sh blueprint/scripts/rules.sh)
   git -C "$r" init -q
   git -C "$r" config core.hooksPath blueprint/git-hooks
@@ -57,6 +68,32 @@ setup() { # a minimal valid copy with the git hooks on
 
 setup; pass "passes a clean repository" --staged
 pass "passes a clean working tree"
+
+# Claude Code's own memory: off in the commit and on disk; on, quoted or missing is stopped
+for v in true '"false"'; do
+  setup; settings "{ \"autoMemoryEnabled\": $v }"; git -C "$r" add -A
+  reject "stops Claude Code's memory left on: autoMemoryEnabled $v" "Claude Code's own memory is not turned off" --staged
+done
+setup; settings '{ "model": "x" }'; git -C "$r" add -A
+reject "stops a settings file that does not turn the memory off" "Claude Code's own memory is not turned off" --staged
+setup; git -C "$r" rm -q --cached .claude/settings.json
+reject "says to add .claude/settings.json when it is on disk but not in the commit" "not in the commit; add it with: git add .claude/settings.json" --staged
+setup; git -C "$r" rm -qf .claude/settings.json
+reject "stops a working tree without .claude/settings.json" "Claude Code's own memory is not turned off"
+setup; settings '{"autoMemoryEnabled":false,"model":"x"}'; git -C "$r" add -A
+pass "accepts the setting written on one line" --staged
+setup; settings '{ "autoMemoryEnabled": true }'
+pass "reads the commit, not the disk, before a commit" --staged
+# Codex and Gemini CLI: the same, each with its own file
+setup; put .codex/config.toml '[features]
+memories = true'; git -C "$r" add -A
+reject "stops Codex's memory left on" "Codex's own memory is not turned off" --staged
+setup; git -C "$r" rm -qf .codex/config.toml
+reject "stops a commit without .codex/config.toml" "Codex's own memory is not turned off" --staged
+setup; put .gemini/settings.json '{ "experimental": { "autoMemory": true } }'; git -C "$r" add -A
+reject "stops Gemini CLI's memory left on" "Gemini CLI's own memory is not turned off" --staged
+setup; git -C "$r" rm -qf .gemini/settings.json
+reject "stops a commit without .gemini/settings.json" "Gemini CLI's own memory is not turned off" --staged
 
 # encrypted/
 setup; stage_blob 'secret\n' encrypted/plain.md

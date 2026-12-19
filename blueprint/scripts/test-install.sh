@@ -47,6 +47,9 @@ has "ignores *.pem" .gitignore '*.pem'
 has "ignores raw/, the inbox for others' material" .gitignore '/raw/'
 has "keeps Unix line endings" .gitattributes '* text=auto eol=lf'
 has "shows skill copies as one line" .gitattributes '.claude/skills/** -diff'
+has "turns Claude Code's own memory off" .claude/settings.json '  "autoMemoryEnabled": false'
+has "turns Codex's own memory off" .codex/config.toml 'memories = false'
+has "turns Gemini CLI's own memory off" .gemini/settings.json '    "autoMemory": false'
 if grep -q git-crypt "$r/.gitattributes"; then ko "adds no git-crypt line before git-crypt init"; else ok; fi
 if [ "$(git -C "$r" config core.hooksPath)" = blueprint/git-hooks ]; then ok; else ko "turns the git hooks on"; fi
 git -C "$r" add -A
@@ -65,6 +68,14 @@ if grep -qxF '# Mine' "$r/projects/README.md"; then ok; else ko "keeps an existi
 if [ "$(grep -cxF '.env' "$r/.gitignore")" = 1 ] && grep -qxF '.DS_Store' "$r/.gitignore"; then ok; else ko "keeps .gitignore and adds no line twice"; fi
 if [ "$(sed -n 1p "$r/.gitattributes")" = '* text=auto eol=lf' ] && [ "$(sed -n 2p "$r/.gitattributes")" = 'encrypted/** filter=git-crypt diff=git-crypt -text' ]; then ok
 else ko "puts the line-ending rule first, before the lines it would override"; fi
+
+setup; mkdir -p "$r/.claude"; printf '{\n  "model": "mine",\n  "autoMemoryEnabled": false\n}\n' > "$r/.claude/settings.json"
+pass "keeps an existing .claude/settings.json that turns the memory off"
+if grep -qF '"model": "mine"' "$r/.claude/settings.json"; then ok; else ko "never rewrites an existing .claude/settings.json"; fi
+setup; mkdir -p "$r/.claude"; printf '{\n  "model": "mine"\n}\n' > "$r/.claude/settings.json"
+if run; then ko "fails when an existing .claude/settings.json leaves the memory on"
+elif grep -qF 'autoMemoryEnabled' "$tmp/out" && grep -qF '"model": "mine"' "$r/.claude/settings.json"; then ok
+else ko "says what to add to .claude/settings.json and leaves it as it was: $(cat "$tmp/out")"; fi
 
 setup; mkdir -p "$r/.git/git-crypt/keys"; pass "sets up encrypted/ once git-crypt is initialized"
 has "encrypts encrypted/" .gitattributes 'encrypted/** filter=git-crypt diff=git-crypt -text'

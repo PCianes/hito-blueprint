@@ -18,11 +18,11 @@ The blueprint is the plan every copy is built from: the rules, skills, scripts a
 ## What you get
 
 - **A place for everything, decided by fact.** Fixed folders for the inbox, goals, projects, knowledge, others' sources, a daily journal, encrypted material and an archive (see Folders). A note's folder depends on facts about it, not on your opinion of its topic. Links connect notes; there are no tags.
-- **Rules for your agents, in the open.** One `AGENTS.md`, the file most agents read, is generated from short rule files. It says where each note goes, what agents may write without asking (the inbox and sources) and what they only propose. Agents keep no hidden memory: what they learn becomes a rule or a note you can review.
+- **Rules for your agents, in the open.** One `AGENTS.md`, the file most agents read, is generated from short rule files. It says where each note goes, what agents may write without asking (the inbox and sources) and what they only propose. Agents keep no hidden memory: what they learn becomes a rule or a note you can review, and each agent's own memory is turned off wherever the agent lets a project do it (Claude Code, Codex, Gemini CLI).
 - **Skills.** Step-by-step procedures in the Agent Skills format, copied to where each agent looks for them.
 - **Your rules in every folder.** Rules and skills of your own can follow you to every folder on your machine, so your agents work the same way inside a code repository as in your notes. A project with code keeps its tasks and decisions in hito, and how its code runs in that repository's own `AGENTS.md`.
 - **A daily journal.** `today.sh` creates today's note from a template, the same one Obsidian's daily notes can use.
-- **Checks that stop mistakes.** git hooks run a check before every commit: every note has its type and date, every link points somewhere, no secret file is ever committed, and, once you set up git-crypt, everything in the sensitive folder is encrypted.
+- **Checks that stop mistakes.** git hooks run a check before every commit: every note has its type and date, every link points somewhere, no secret file is ever committed, no agent's own memory is turned back on, and, once you set up git-crypt, everything in the sensitive folder is encrypted.
 - **A base you can update.** The shared part lives in `blueprint/`, and your changes live in `custom/`. Updating replaces `blueprint/` whole, so there is nothing to merge, and your repository never gets a link back to this one.
 
 It needs only POSIX `sh` (the basic shell that comes with macOS and Linux; on Windows, Git Bash) and git: no app, no server, no database, no account. Everything is local-first and works offline. The base is in English; write your notes in any language.

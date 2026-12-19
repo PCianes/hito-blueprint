@@ -294,6 +294,24 @@ done)
 [ -z "$broken" ] || fail "links to nothing; fix each one or the file it points to (see Links in AGENTS.md):
 $broken"
 
+# 4b. Agents keep no memory of their own here (see Memory in AGENTS.md): each agent's project
+#     settings turn it off, read from what the commit carries before a commit, and from the disk
+#     otherwise. install.sh writes each file when it is missing, but never adds it to git, so after
+#     an update it may be on disk and still left out of the commit.
+memory_off() { # agent, file, pattern, what the file must hold
+  if [ -n "$cached" ]; then
+    if ! s=$(git cat-file blob ":$2" 2> /dev/null) && [ -f "$2" ]; then
+      fail "$1's own memory is not turned off: $2 is on disk but not in the commit; add it with: git add $2"
+      return
+    fi
+  else s=$(cat "$2" 2> /dev/null); fi
+  printf '%s\n' "$s" | grep -q "$3" ||
+    fail "$1's own memory is not turned off: $2 must hold $4 (see Memory in AGENTS.md); install.sh writes it when the file is missing"
+}
+memory_off "Claude Code" .claude/settings.json '"autoMemoryEnabled"[[:space:]]*:[[:space:]]*false' '"autoMemoryEnabled": false'
+memory_off "Codex" .codex/config.toml '^[[:space:]]*memories[[:space:]]*=[[:space:]]*false' 'memories = false, under [features]'
+memory_off "Gemini CLI" .gemini/settings.json '"autoMemory"[[:space:]]*:[[:space:]]*false' '"autoMemory": false, under "experimental"'
+
 if [ "$in_git" = no ]; then
   echo "check: not the top of a git repository; the git hooks, secrets and encryption are NOT checked, and encrypted/ is not encrypted" >&2
   exit $status
