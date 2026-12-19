@@ -2,6 +2,10 @@
 
 What changes in each version of the base, newest first. `update.sh` shows the versions after yours. **Breaking** marks a change that asks you to do something after updating, such as a renamed rule, folder or property; until v1.0 there may be some.
 
+## v0.5
+
+- **Breaking:** each agent's own memory is turned off for the repository wherever the agent lets a project do it: `.claude/settings.json` (Claude Code), `.codex/config.toml` (Codex, read once you trust the project) and `.gemini/settings.json` (Gemini CLI). `install.sh` creates whichever is missing and never rewrites one you have, and the check fails if one is missing or turns the memory back on. It reads the files, not each agent's state on your machine: an environment variable or a local settings file can still turn it on. After updating, add the new files to the commit (`git status` lists them), and if you already had one of them, add the line the check names. A tool that can only turn its memory off for the whole machine, such as Hermes, is your choice, in its own settings.
+
 ## v0.4
 
 - **Breaking:** notes in `goals/`, `projects/` and `knowledge/` are named in lowercase words joined by hyphens, and those in `knowledge/` with no date. The check fails otherwise: after updating, rename any note it lists, and fix the links to it. A `reading` is named after the title of its source, not after its file name.
